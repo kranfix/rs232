@@ -56,18 +56,23 @@ namespace kfx {
 
 class RS232
 {
-    char devname[13];   // Device Name
-    int baudr, port;    // Baudrate and Port Number
+    char devname[64];   // Device Name
+    int baudr;          // Baudrate
     bool available;
+#  ifdef __linux__
+    int port;           // File descriptor
     struct termios ops; // old port settings
+#  else
+    HANDLE Cport;
+#  endif
 public:
-    RS232(char *, int);
+    RS232(const char *, int);
     int IsAvailable() { return available; }
     char * GetDeviceName() { return devname; }
-    int Read(unsigned char);
+    int Read(unsigned char &);
     int Read(unsigned char *, int);
     int Write(unsigned char);
-    int Write(unsigned char *, int);
+    int Write(const unsigned char *, int);
     void Print(const char *);
     void Close();
     int IsCTSEnabled();
@@ -79,7 +84,7 @@ public:
 
 // Private tipe
 typedef struct kfx_RS232 {
-    char devname[13];
+    char devname[64];
     int baudr, port; // Baudrate and Port Number
     int available;
 #  ifdef __linux__
@@ -107,18 +112,21 @@ typedef struct kfx_RS232 {
         "\\\\.\\COM14", "\\\\.\\COM15", "\\\\.\\COM16"};
 #endif*/
 
-int kfx_RS232_Init(kfx_RS232 *, char *, int);
+// Returns 1 if the port was opened and configured, 0 otherwise.
+int kfx_RS232_Init(kfx_RS232 *, const char *, int);
 int kfx_RS232_IsAvailable(kfx_RS232 * h);
-int kfx_RS232_ReadByte(kfx_RS232 *, unsigned char);
+// Stores the byte read in the pointed byte. Returns the number of bytes read.
+int kfx_RS232_ReadByte(kfx_RS232 *, unsigned char *);
 int kfx_RS232_ReadBuf(kfx_RS232 *, unsigned char *, int);
 int kfx_RS232_WriteByte(kfx_RS232 *, unsigned char);
-int kfx_RS232_WriteBuf(kfx_RS232 *, unsigned char *, int);
+int kfx_RS232_WriteBuf(kfx_RS232 *, const unsigned char *, int);
 void kfx_RS232_Close(kfx_RS232 *);
 void kfx_RS232_Print(kfx_RS232 *, const char *);
+// Returns 1 if CTS is asserted, 0 if not or if it cannot be read.
 int kfx_RS232_IsCTSEnabled(kfx_RS232 *);
 
 #endif
 
 
 
-#endif // giihub_com_kranfix_rs232_rs232_h
+#endif // github_com_kranfix_rs232_rs232_h

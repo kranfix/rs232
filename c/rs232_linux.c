@@ -18,9 +18,12 @@
 static int error;
 static struct termios nps;
 
-int kfx_RS232_Init(kfx_RS232 * h, char * dev_name, int baudrate) {
+int kfx_RS232_Init(kfx_RS232 * h, const char * dev_name, int baudrate) {
+    h->available = 0; // false until the port is configured
+    h->port = -1;
+
     // asigning device name
-    strcpy(h->devname,dev_name);
+    snprintf(h->devname, sizeof(h->devname), "%s", dev_name);
 
     // Chossing baudrate
     switch(baudrate)
@@ -86,9 +89,9 @@ int kfx_RS232_Init(kfx_RS232 * h, char * dev_name, int baudrate) {
     return h->available;
 }
 
-int kfx_RS232_ReadByte(kfx_RS232 * h, unsigned char byte)
+int kfx_RS232_ReadByte(kfx_RS232 * h, unsigned char * byte)
 {
-  return read(h->port, &byte, 1);
+  return read(h->port, byte, 1);
 }
 
 int kfx_RS232_ReadBuf(kfx_RS232 * h, unsigned char *buf, int size)
@@ -107,15 +110,17 @@ int kfx_RS232_WriteByte(kfx_RS232 * h, unsigned char byte)
   return write(h->port, &byte, 1);
 }
 
-int kfx_RS232_WriteBuf(kfx_RS232 * h, unsigned char *buf, int size)
+int kfx_RS232_WriteBuf(kfx_RS232 * h, const unsigned char *buf, int size)
 {
   return write(h->port, buf, size);
 }
 
 void kfx_RS232_Close(kfx_RS232 * h)
 {
-  close(h->port);
+  // Restore the old settings before closing the file descriptor
   tcsetattr(h->port, TCSANOW, &(h->ops) );
+  close(h->port);
+  h->available = 0;
 }
 
 /*
@@ -135,7 +140,7 @@ TIOCM_DSR DSR (data set ready)
 int kfx_RS232_IsCTSEnabled(kfx_RS232 * h)
 {
   int status;
-  status = ioctl(h->port, TIOCMGET, &status);
+  if(ioctl(h->port, TIOCMGET, &status) == -1) return 0;
   return (status & TIOCM_CTS)? 1 : 0;
 }
 

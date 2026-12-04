@@ -28,9 +28,9 @@
 
 int kfx_RS232_IsAvailable(kfx_RS232 * h) { return h->available; }
 
-void kfx_rs232_Print(kfx_RS232 * h, const char *text)  /* sends a string to serial port */
+void kfx_RS232_Print(kfx_RS232 * h, const char *text)  /* sends a string to serial port */
 {
-  while(*text != 0)   kfx_rs232_WriteByte(h, *(text++));
+  while(*text != 0)   kfx_RS232_WriteByte(h, (unsigned char) *(text++));
 }
 
 #else
@@ -43,7 +43,7 @@ void kfx_rs232_Print(kfx_RS232 * h, const char *text)  /* sends a string to seri
 // Sends a string to serial port till finding a '\0'
 void kfx::RS232::Print(const char *text)
 {
-  while(*text != 0) Write( *(text++) );
+  while(*text != 0) Write( (unsigned char) *(text++) );
 }
 
 #endif // __cplusplus

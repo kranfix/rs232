@@ -7,14 +7,30 @@ on:
     paths: ["c/**", ".github/workflows/c.yml"]
 
 jobs:
-  build:
+  linux:
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: c
     steps:
       - uses: actions/checkout@v4
-      - name: Build library
-        run: make build
+      - name: Build C and C++ libraries
+        run: make build buildcc CFLAGS="-Wall -Werror"
       - name: Build sample
-        run: make .build/sample
+        run: make .build/sample CFLAGS="-Wall -Werror"
+      - name: Test against a pseudo-terminal
+        run: make test
+
+  windows:
+    # Cross-compiles the Windows sources with MinGW
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: c
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y mingw-w64
+      - name: Build C and C++ libraries
+        run: >-
+          make build buildcc OS=win CFLAGS="-Wall -Werror"
+          CC=x86_64-w64-mingw32-gcc CXX=x86_64-w64-mingw32-g++
