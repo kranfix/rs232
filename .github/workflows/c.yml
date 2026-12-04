@@ -1,0 +1,20 @@
+name: C
+
+on:
+  push:
+    paths: ["c/**", ".github/workflows/c.yml"]
+  pull_request:
+    paths: ["c/**", ".github/workflows/c.yml"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: c
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build library
+        run: make build
+      - name: Build sample
+        run: make .build/sample

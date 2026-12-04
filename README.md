@@ -1,53 +1,24 @@
 RS232
 =====
 
-A C and C++ library for using rs232 protocole over Linux and Windows.
+Libraries for using the RS232 (serial port) protocol over Linux and Windows,
+available in several languages.
 
-## Instalation
+## Implementations
 
-1) Download the source code:
+| Language | Folder     | Status |
+|----------|------------|--------|
+| C / C++  | [`c/`](c/) | Original implementation |
 
-```
-git clone https://github.com/kranfix/rs232.git
-```
+Each folder is self-contained and has its own README with build
+instructions and API documentation.
 
-2) Compile for your computer:
+## Samples with an Arduino
 
-In C:
-
-```
-gcc -c rs232.cc -o librs232c.a
-```
-
-In C++:
-
-```
-g++ -c rs232.cc -o librs232cc.a
-```
-
-## Files
-
-Header: rs232.h
-main source file: rs232.c
-
-For linux:
-* In C: rs232_linux.c
-* In C++: rs232_linux.cc
-
-For windows:
-* In C: rs232_win.c
-* In C++: rs2323_win.cc
-
-
-## Available Functions
-
-In C:
-
-In C++:
-
-# Samples with an Arduino
-
-For excecute the samples, first you must compile this code
-in your Arduino:
+To run the samples, first upload this sketch to your Arduino:
 
 - [Arduino tester](example/arduino_tester/arduino_tester.ino)
+
+The sketch waits for a single byte, echoes it back, then waits for a
+buffer and echoes it back too. Every implementation ships a sample that
+talks to it.
