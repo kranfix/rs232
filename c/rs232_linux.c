@@ -71,7 +71,10 @@ int kfx_RS232_Init(kfx_RS232 * h, const char * dev_name, int baudrate) {
     }
     memset(&nps, 0, sizeof(nps));  /* clear the new struct */
 
-    nps.c_cflag = h->baudr | CS8 | CLOCAL | CREAD;
+    nps.c_cflag = CS8 | CLOCAL | CREAD;
+    // Newer glibc versions ignore a speed OR'ed into c_cflag
+    cfsetispeed(&nps, h->baudr);
+    cfsetospeed(&nps, h->baudr);
     nps.c_iflag = IGNPAR;
     nps.c_oflag = 0;
     nps.c_lflag = 0;
