@@ -9,6 +9,7 @@ available in several languages.
 | Language | Folder     | Status |
 |----------|------------|--------|
 | C / C++  | [`c/`](c/) | Original implementation |
+| Rust     | [`rust/`](rust/) | Port of the C version (Linux, macOS, Windows) |
 
 Each folder is self-contained and has its own README with build
 instructions and API documentation.
