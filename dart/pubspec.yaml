@@ -1,0 +1,21 @@
+name: rs232
+description: >-
+  A small library for using the RS232 (serial port) protocol over Linux and
+  Windows, written in pure Dart with dart:ffi.
+version: 0.1.0
+repository: https://github.com/kranfix/rs232
+publish_to: none
+
+environment:
+  sdk: ^3.5.0
+
+platforms:
+  linux:
+  windows:
+
+dependencies:
+  ffi: ^2.1.0
+
+dev_dependencies:
+  lints: ^5.0.0
+  test: ^1.25.0

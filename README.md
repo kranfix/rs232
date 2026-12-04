@@ -10,6 +10,7 @@ available in several languages.
 |----------|------------|--------|
 | C / C++  | [`c/`](c/) | Original implementation |
 | Rust     | [`rust/`](rust/) | Port of the C version (Linux, macOS, Windows) |
+| Dart     | [`dart/`](dart/) | Port of the C version in pure Dart with FFI (Linux, Windows) |
 
 Each folder is self-contained and has its own README with build
 instructions and API documentation.

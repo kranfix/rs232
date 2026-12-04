@@ -1,0 +1,25 @@
+name: Dart
+
+on:
+  push:
+    paths: ["dart/**", ".github/workflows/dart.yml"]
+  pull_request:
+    paths: ["dart/**", ".github/workflows/dart.yml"]
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: dart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: dart analyze --fatal-infos
+      - run: dart test
