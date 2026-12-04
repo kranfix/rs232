@@ -15,32 +15,30 @@
 
 #include "rs232.h"
 
-static int valid_baudrates[] = {110, 300, 600, 1200, 2400, 4800,
+static const int valid_baudrates[] = {110, 300, 600, 1200, 2400, 4800,
         9600, 19200, 38400, 57600, 115200, 128000, 256000};
+static const int n_valid_baudrates =
+        sizeof(valid_baudrates) / sizeof(valid_baudrates[0]);
 
-kfx::RS232::RS232(char * dev_name, int baudrate)
+// Opens and configures the port. Returns INVALID_HANDLE_VALUE on failure.
+static HANDLE kfx_RS232_Open(const char * devname, int baudrate)
 {
-  // Device name
-  strcpy(devname,dev_name);
-
-  // Looks for a valid baurate
+  // Looks for a valid baudrate
   int i;
-  for (i = 0; i  < 13 && baudrate == valid_baudrates[i]; i++)
-    break;
+  for (i = 0; i < n_valid_baudrates; i++)
+    if (baudrate == valid_baudrates[i])
+      break;
 
-  char baudr_conf[64];
-  if (i < 13)
-  {
-    baudr = baudrate;
-    sprintf(baudr_conf, "baud=%d data=8 parity=N stop=1",baudrate);
-  }
-  else
+  if (i == n_valid_baudrates)
   {
     printf("invalid baudrate\n");
-    return 1;
+    return INVALID_HANDLE_VALUE;
   }
 
-  Cport = CreateFileA(devname,
+  char baudr_conf[64];
+  sprintf(baudr_conf, "baud=%d data=8 parity=N stop=1", baudrate);
+
+  HANDLE Cport = CreateFileA(devname,
                       GENERIC_READ|GENERIC_WRITE,
                       0,                          /* no share  */
                       NULL,                       /* no security */
@@ -51,7 +49,7 @@ kfx::RS232::RS232(char * dev_name, int baudrate)
   if(Cport == INVALID_HANDLE_VALUE)
   {
     printf("unable to open comport\n");
-    return 1;
+    return INVALID_HANDLE_VALUE;
   }
 
   DCB port_settings;
@@ -62,14 +60,14 @@ kfx::RS232::RS232(char * dev_name, int baudrate)
   {
     printf("unable to set comport dcb settings\n");
     CloseHandle(Cport);
-    return(1);
+    return INVALID_HANDLE_VALUE;
   }
 
   if(!SetCommState(Cport, &port_settings))
   {
     printf("unable to set comport cfg settings\n");
     CloseHandle(Cport);
-    return 1;
+    return INVALID_HANDLE_VALUE;
   }
 
   COMMTIMEOUTS Cptimeouts;
@@ -84,63 +82,63 @@ kfx::RS232::RS232(char * dev_name, int baudrate)
   {
     printf("unable to set comport time-out settings\n");
     CloseHandle(Cport);
-    return(1);
+    return INVALID_HANDLE_VALUE;
   }
 
-  return(0);
+  return Cport;
 }
 
-int kfx::RS232::Read(unsigned char byte)
+kfx::RS232::RS232(const char * dev_name, int baudrate) : baudr(baudrate)
 {
-  int n;
-  ReadFile(Cport, byte, 1, (LPDWORD)((void *)&n), NULL);
-  return n;
+  // Device name
+  snprintf(devname, sizeof(devname), "%s", dev_name);
+
+  Cport = kfx_RS232_Open(devname, baudrate);
+  available = (Cport != INVALID_HANDLE_VALUE);
+}
+
+int kfx::RS232::Read(unsigned char &byte)
+{
+  DWORD n = 0;
+  if(!ReadFile(Cport, &byte, 1, &n, NULL)) return -1;
+  return (int) n;
 }
 
 int kfx::RS232::Read(unsigned char *buf, int size)
 {
-  int n;
+  DWORD n = 0;
 
   if(size>4096)  size = 4096;
 
-/* added the void pointer cast, otherwise gcc will complain about */
-/* "warning: dereferencing type-punned pointer will break strict aliasing rules" */
-
-  ReadFile(Cport, buf, size, (LPDWORD)((void *)&n), NULL);
-
-  return n;
+  if(!ReadFile(Cport, buf, size, &n, NULL)) return -1;
+  return (int) n;
 }
 
-int kfx::RS232::Write(int comport_number, unsigned char byte)
+int kfx::RS232::Write(unsigned char byte)
 {
-  int n;
-  WriteFile(Cport, &byte, 1, (LPDWORD)((void *)&n), NULL);
-  return (n < 0)? 1 : 0;
+  DWORD n = 0;
+  if(!WriteFile(Cport, &byte, 1, &n, NULL)) return -1;
+  return (int) n;
 }
 
-int kfx::RS232::Write(unsigned char * buf, int size)
+int kfx::RS232::Write(const unsigned char * buf, int size)
 {
-  int n;
-
-  if(WriteFile(Cport, buf, size, (LPDWORD)((void *)&n), NULL))
-  {
-    return(n);
-  }
-
-  return(-1);
+  DWORD n = 0;
+  if(!WriteFile(Cport, buf, size, &n, NULL)) return -1;
+  return (int) n;
 }
 
 void kfx::RS232::Close()
 {
   CloseHandle(Cport);
+  available = false;
 }
 
 int kfx::RS232::IsCTSEnabled()
 {
-  int status;
-  GetCommModemStatus(Cport, (LPDWORD)((void *)&status));
+  DWORD status = 0;
+  if(!GetCommModemStatus(Cport, &status)) return 0;
   return (status & MS_CTS_ON)? 1 : 0;
 }
 
 #endif // RS232_WIN_CPP
-

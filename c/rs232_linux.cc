@@ -18,10 +18,10 @@
 static int error;
 static struct termios nps;
 
-kfx::RS232::RS232(char * dev_name, int baudrate) : available(false)
+kfx::RS232::RS232(const char * dev_name, int baudrate) : available(false), port(-1)
 {
   // asigning device name
-  strcpy(devname,dev_name);
+  snprintf(devname, sizeof(devname), "%s", dev_name);
 
   // Chossing baudrate
   switch(baudrate)
@@ -86,7 +86,7 @@ kfx::RS232::RS232(char * dev_name, int baudrate) : available(false)
   available = true;
 }
 
-int kfx::RS232::Read(unsigned char byte)
+int kfx::RS232::Read(unsigned char &byte)
 {
   return read(port, &byte, 1);
 }
@@ -107,15 +107,17 @@ int kfx::RS232::Write(unsigned char byte)
   return write(port, &byte, 1);
 }
 
-int kfx::RS232::Write(unsigned char *buf, int size)
+int kfx::RS232::Write(const unsigned char *buf, int size)
 {
   return write(port, buf, size);
 }
 
 void kfx::RS232::Close()
 {
-  close(port);
+  // Restore the old settings before closing the file descriptor
   tcsetattr(port, TCSANOW, &ops);
+  close(port);
+  available = false;
 }
 
 /*
@@ -136,7 +138,7 @@ TIOCM_DSR   DSR (data set ready)
 int kfx::RS232::IsCTSEnabled()
 {
   int status;
-  status = ioctl(port, TIOCMGET, &status);
+  if(ioctl(port, TIOCMGET, &status) == -1) return 0;
   return (status & TIOCM_CTS)? 1 : 0;
 }
 
